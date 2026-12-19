@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Calculator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #141e30, #243b55);
+        }
+
+        .calculator {
+            width: 320px;
+            padding: 25px;
+            background: #1e293b;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h2 {
+            text-align: center;
+            color: white;
+        }
+
+        #display {
+            width: 100%;
+            height: 70px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #0f172a;
+            color: white;
+            font-size: 28px;
+            text-align: right;
+            border: none;
+            border-radius: 10px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            height: 60px;
+            border: none;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #334155;
+            color: white;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #475569;
+            transform: scale(1.05);
+        }
+
+        .operator {
+            background: #f59e0b;
+            color: black;
+        }
+
+        .clear {
+            background: #ef4444;
+        }
+
+        .equal {
+            background: #22c55e;
+            color: black;
+        }
+
+        #message {
+            color: #fca5a5;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <h2>My Calculator</h2>
+
+    <input type="text" id="display" value="0" readonly>
+
+    <div class="buttons">
+
+        <button class="clear" onclick="clearDisplay()">C</button>
+        <button onclick="deleteLast()">⌫</button>
+        <button class="operator" onclick="chooseOperator('/')">÷</button>
+        <button class="operator" onclick="chooseOperator('*')">×</button>
+
+        <button onclick="appendNumber('7')">7</button>
+        <button onclick="appendNumber('8')">8</button>
+        <button onclick="appendNumber('9')">9</button>
+        <button class="operator" onclick="chooseOperator('-')">−</button>
+
+        <button onclick="appendNumber('4')">4</button>
+        <button onclick="appendNumber('5')">5</button>
+        <button onclick="appendNumber('6')">6</button>
+        <button class="operator" onclick="chooseOperator('+')">+</button>
+
+        <button onclick="appendNumber('1')">1</button>
+        <button onclick="appendNumber('2')">2</button>
+        <button onclick="appendNumber('3')">3</button>
+        <button class="equal" onclick="calculate()">=</button>
+
+        <button onclick="appendNumber('0')">0</button>
+        <button onclick="appendNumber('.')">.</button>
+
+    </div>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+    let display = document.getElementById("display");
+
+    let firstNumber = "";
+    let operator = "";
+    let secondNumber = "";
+    let waitingForSecond = false;
+
+    function appendNumber(number) {
+
+        document.getElementById("message").textContent = "";
+
+        if (waitingForSecond) {
+            display.value = "0";
+            waitingForSecond = false;
+        }
+
+        if (number === "." && display.value.includes(".")) {
+            return;
+        }
+
+        if (display.value === "0" && number !== ".") {
+            display.value = number;
+        } else {
+            display.value += number;
+        }
+    }
+
+    function chooseOperator(op) {
+
+        firstNumber = display.value;
+        operator = op;
+        waitingForSecond = true;
+    }
+
+    function calculate() {
+
+        secondNumber = display.value;
+
+        let a = Number(firstNumber);
+        let b = Number(secondNumber);
+        let result;
+
+        if (operator === "+") {
+            result = a + b;
+        }
+
+        else if (operator === "-") {
+            result = a - b;
+        }
+
+        else if (operator === "*") {
+            result = a * b;
+        }
+
+        else if (operator === "/") {
+
+            if (b === 0) {
+                document.getElementById("message").textContent =
+                    "Cannot divide by zero!";
+                return;
+            }
+
+            result = a / b;
+        }
+
+        else {
+            return;
+        }
+
+        display.value = result;
+        waitingForSecond = true;
+    }
+
+    function clearDisplay() {
+
+        display.value = "0";
+        firstNumber = "";
+        secondNumber = "";
+        operator = "";
+        waitingForSecond = false;
+
+        document.getElementById("message").textContent = "";
+    }
+
+    function deleteLast() {
+
+        if (waitingForSecond) {
+            return;
+        }
+
+        display.value = display.value.slice(0, -1);
+
+        if (display.value === "") {
+            display.value = "0";
+        }
+    }
+</script>
+
+</body>
+</html>

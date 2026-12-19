@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS CALCULATOR — Smart calculations. Beautiful simplicity.</title>
+    <meta name="description" content="A modern, glassmorphic calculator with keyboard support, calculation history, and light/dark themes.">
+
+    <!-- Google Fonts: Space Grotesk (headings), Inter (UI), JetBrains Mono (digits) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Ambient Animated Background Layer -->
+    <div class="bg-effects" aria-hidden="true">
+        <div class="bg-grid"></div>
+        <div class="orb orb-purple"></div>
+        <div class="orb orb-cyan"></div>
+        <div class="orb orb-blue"></div>
+    </div>
+
+    <div class="page-wrapper">
+        <!-- Top Navigation Bar -->
+        <header class="top-bar enter-anim" style="--delay: 0ms;">
+            <a href="#" class="brand" aria-label="Nexus Calculator Home">
+                <span class="brand-logo" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+                        <path d="M8.5 12h7" />
+                        <path d="M12 8.5v7" />
+                    </svg>
+                </span>
+                <span class="brand-text">NEXUS</span>
+            </a>
+
+            <!-- Light / Dark Theme Toggle -->
+            <button
+                type="button"
+                id="theme-toggle"
+                class="theme-toggle"
+                aria-label="Switch to light mode"
+                aria-pressed="false"
+                title="Toggle light/dark theme"
+            >
+                <span class="toggle-track">
+                    <span class="toggle-thumb">
+                        <!-- Sun icon (visible in light mode) -->
+                        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                        </svg>
+                        <!-- Moon icon (visible in dark mode) -->
+                        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+                        </svg>
+                    </span>
+                </span>
+                <span id="theme-label" class="theme-label">Dark</span>
+            </button>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero enter-anim" style="--delay: 80ms;">
+            <div class="hero-badge">
+                <span class="badge-dot" aria-hidden="true"></span>
+                <span>Precision Arithmetic &bull; Glass Edition</span>
+            </div>
+            <h1 class="hero-title">NEXUS CALCULATOR</h1>
+            <p class="hero-subtitle">Smart calculations. Beautiful simplicity.</p>
+        </section>
+
+        <!-- Main Calculator & History Workspace -->
+        <main class="workspace">
+            <!-- Calculator Card -->
+            <section class="glass-card calculator-card enter-anim" style="--delay: 160ms;" aria-label="Calculator">
+                <!-- Digital Display Area -->
+                <div class="display-panel" id="display-panel">
+                    <div class="display-meta">
+                        <span id="expression-display" class="expression-display" aria-live="polite">&nbsp;</span>
+
+                        <button
+                            type="button"
+                            id="copy-btn"
+                            class="copy-btn"
+                            aria-label="Copy current result"
+                            title="Copy result to clipboard"
+                        >
+                            <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                            </svg>
+                            <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                            <span id="copy-label">Copy</span>
+                        </button>
+                    </div>
+
+                    <div class="display-value-wrap">
+                        <output id="display" class="display-value" role="status" aria-live="polite" aria-label="Calculator display">0</output>
+                    </div>
+                </div>
+
+                <!-- Friendly Error / Feedback Banner -->
+                <div id="error-banner" class="error-banner" role="alert" aria-live="assertive">
+                    <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <span id="error-message"></span>
+                </div>
+
+                <!-- Keypad Grid (4 columns × 5 rows) -->
+                <div class="keypad" role="group" aria-label="Calculator keypad">
+                    <!-- Row 1 -->
+                    <button type="button" class="key key-clear" data-action="clear" aria-label="All Clear">AC</button>
+                    <button type="button" class="key key-delete" data-action="delete" aria-label="Delete last digit">
+                        <span class="key-glyph" aria-hidden="true">&#9003;</span>
+                    </button>
+                    <button type="button" class="key key-operator" data-operator="/" aria-label="Divide">&divide;</button>
+                    <button type="button" class="key key-operator" data-operator="*" aria-label="Multiply">&times;</button>
+
+                    <!-- Row 2 -->
+                    <button type="button" class="key key-number" data-number="7">7</button>
+                    <button type="button" class="key key-number" data-number="8">8</button>
+                    <button type="button" class="key key-number" data-number="9">9</button>
+                    <button type="button" class="key key-operator" data-operator="-" aria-label="Subtract">&minus;</button>
+
+                    <!-- Row 3 -->
+                    <button type="button" class="key key-number" data-number="4">4</button>
+                    <button type="button" class="key key-number" data-number="5">5</button>
+                    <button type="button" class="key key-number" data-number="6">6</button>
+                    <button type="button" class="key key-operator" data-operator="+" aria-label="Add">+</button>
+
+                    <!-- Row 4 -->
+                    <button type="button" class="key key-number" data-number="1">1</button>
+                    <button type="button" class="key key-number" data-number="2">2</button>
+                    <button type="button" class="key key-number" data-number="3">3</button>
+                    <button type="button" class="key key-equal" data-action="equals" aria-label="Equals">=</button>
+
+                    <!-- Row 5 -->
+                    <button type="button" class="key key-number key-zero" data-number="0">0</button>
+                    <button type="button" class="key key-number" data-number="." aria-label="Decimal point">.</button>
+                </div>
+
+                <!-- Keyboard Shortcut Hints -->
+                <div class="kbd-hints" aria-label="Keyboard shortcuts">
+                    <span class="hint"><kbd>0-9</kbd> Input</span>
+                    <span class="hint"><kbd>Enter</kbd> Equal</span>
+                    <span class="hint"><kbd>&#9003;</kbd> Del</span>
+                    <span class="hint"><kbd>Esc</kbd> AC</span>
+                </div>
+            </section>
+
+            <!-- History Panel -->
+            <aside class="glass-card history-card enter-anim" style="--delay: 240ms;" aria-label="Calculation history">
+                <div class="history-header">
+                    <div class="history-title-group">
+                        <span class="history-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="9" />
+                                <polyline points="12 7 12 12 15.5 14" />
+                            </svg>
+                        </span>
+                        <h2 class="history-title">History</h2>
+                        <span id="history-count" class="history-count" aria-label="Number of saved calculations">0</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="clear-history-btn"
+                        class="clear-history-btn"
+                        aria-label="Clear calculation history"
+                        disabled
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                            <path d="M10 11v6M14 11v6" />
+                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                        </svg>
+                        <span>Clear</span>
+                    </button>
+                </div>
+
+                <!-- Scrollable History Items -->
+                <div class="history-body">
+                    <ul id="history-list" class="history-list" aria-live="polite"></ul>
+
+                    <div id="history-empty" class="history-empty">
+                        <div class="empty-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="3" width="16" height="18" rx="3" />
+                                <line x1="8" y1="8" x2="16" y2="8" />
+                                <line x1="8" y1="12" x2="12" y2="12" />
+                                <line x1="8" y1="16" x2="14" y2="16" />
+                            </svg>
+                        </div>
+                        <p class="empty-title">No calculations yet</p>
+                        <p class="empty-subtitle">Your recent equations and results will appear here. Click any item to reuse it.</p>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer enter-anim" style="--delay: 320ms;">
+            <p>Built with curiosity by a First-Year CSE Data Science Student.</p>
+        </footer>
+    </div>
+
+    <!-- Floating Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
